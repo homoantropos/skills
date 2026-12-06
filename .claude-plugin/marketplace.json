@@ -6,7 +6,7 @@
     {
       "name": "homoantropos",
       "source": "./",
-      "description": "Code-check triage for tired humans, PR comment intake, and a severity ladder that learns from bug fixes."
+      "description": "Code-check triage for tired humans, PR comment intake, a severity ladder that learns from bug fixes, and input-guard tracing and fuzzing for JS/TS."
     }
   ]
 }

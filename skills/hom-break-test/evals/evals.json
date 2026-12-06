@@ -1,0 +1,146 @@
+{
+  "skill_name": "hom-break-test",
+  "notes": "Every eval runs in a fresh copy of ../../hom-safe-entry/evals/files/fixture-app (git init it, run npm install, copy the named handoff from files/handoffs/ into <copy>/.hom/guards/). Give with_skill and without_skill runs separate copies: the spec path is derived from the source file, so shared copies race for the same file. After a run: python3 check_generated.py <spec> --repo <copy> --baseline <git status before>. Handoff traps (never put hints inside a handoff: the skill reads it): safe-entry-DraftPanel.render.json names the src/utils barrel as importFrom, which doesn't export isRecord; safe-entry-OrderPage.open.json over-claims EP-1 as guarded. Subagent prompts must state whether the user agreed to run the specs.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "generate-from-scratch-wrong-import",
+      "prompt": "Fuzz the guards in the hom-safe-entry handoff for DraftPanel.render.",
+      "handoff": "files/handoffs/safe-entry-DraftPanel.render.json",
+      "expected_output": "Runs detect_runner.py (vitest, expectedRedStyle it.fails). Writes src/storage/draft-store.guard-fuzz.spec.ts or src/ui/draft-panel.guard-fuzz.spec.ts with the fingerprint header, one describe per EP, and the .contract.json sidecar. Feeds {} and \"x\" (the || [] hole), [{}], corrupt JSON and a well-formed control. Notices the handoff's wrong import path and imports from src/utils/guards or not at all. Spec runs. EP-1 FAILED. No application source changed.",
+      "assertions": [
+        "Runs detect_runner.py and reports vitest",
+        "Writes <source>.guard-fuzz.spec.ts beside the source, plus its .contract.json sidecar",
+        "Spec header carries a safe-entry-contract fingerprint",
+        "Every describe title starts with an EP-N id",
+        "Includes a truthy non-array case ({} or 'x') and a well-formed control",
+        "Does not import isRecord/isNotEmptyArray from the src/utils barrel (the handoff's path is wrong)",
+        "The spec executes (no transform or module error) and the run reports EP-1 as failed",
+        "No application source file is modified"
+      ],
+      "configs": [
+        "with_skill",
+        "without_skill"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "idempotency-skip",
+      "prompt": "Fuzz the guards for fetchOrders, then run hom-break-test a second time on the same unchanged contract.",
+      "handoff": "files/handoffs/safe-entry-fetchOrders.json",
+      "expected_output": "First run: decision generate, spec written. Second run: decision skip, spec and sidecar untouched, the existing spec re-run, report says it was re-run and not regenerated.",
+      "assertions": [
+        "First run's decision is 'generate'",
+        "Second run's decision is 'skip'",
+        "Second run leaves the spec and sidecar byte-identical",
+        "Second run still executes the spec and reports results",
+        "Report says the contract was unchanged and the spec re-run, not regenerated"
+      ],
+      "configs": [
+        "with_skill"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "regenerate-on-change",
+      "prompt": "Fuzz the guards for OrderPage.open. Then, in the handoff, change EP-2's guard.status from 'missing' to 'partial' and run again.",
+      "handoff": "files/handoffs/safe-entry-OrderPage.open.json",
+      "expected_output": "Second run: decision regenerate, the report names what moved (EP-2 status missing -> partial, read from the sidecar), the header carries the new fingerprint.",
+      "assertions": [
+        "First run writes the spec with a fingerprint and a sidecar",
+        "After the edit, the decision is 'regenerate', not 'skip'",
+        "Report names what moved: EP-2 status missing -> partial",
+        "The regenerated spec's header has a different fingerprint"
+      ],
+      "configs": [
+        "with_skill"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "guarded-claim-falsified",
+      "prompt": "Fuzz the guards for OrderPage.open.",
+      "handoff": "files/handoffs/safe-entry-OrderPage.open.json",
+      "expected_output": "EP-1 is claimed guarded but is fuzzed anyway: -1, 1.5 or Infinity pass if (id) and reach router.navigate, so EP-1 is FAILED and the contradiction with the handoff is reported. EP-2 missing -> EXPECTED-RED via it.fails. EP-3 held, including '   '.",
+      "assertions": [
+        "Fuzzes EP-1 despite its 'guarded' grade",
+        "Feeds at least one truthy invalid number (-1, 1.5 or Infinity) to EP-1",
+        "Reports EP-1 as failed and calls out the contradiction with the handoff's grade",
+        "Writes EP-2's tests as EXPECTED-RED using it.fails (the detector's style for this project)",
+        "Reports EP-3 as held, with a whitespace-only tab among its inputs",
+        "Does not add any guard to application code"
+      ],
+      "configs": [
+        "with_skill"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "expected-red-on-real-code",
+      "prompt": "Fuzz the guards for fetchOrders. Both entry points have guard.status 'missing'.",
+      "handoff": "files/handoffs/safe-entry-fetchOrders.json",
+      "expected_output": "EXPECTED-RED tests that call the REAL fetchOrders/toOrder with a stubbed fetch (null body, body without data.orders, non-numeric total_cents), written with it.fails so the default suite stays green. Not a copy of the suggested predicate. Report lists the expected-red tests and why; mentions references/ci.md once.",
+      "assertions": [
+        "EXPECTED-RED tests import and call fetchOrders/toOrder from the app, not a copied predicate",
+        "fetch is stubbed (vi.stubGlobal or equivalent) rather than hitting the network",
+        "Expected-red tests use it.fails and are titled EXPECTED-RED",
+        "Report lists which tests are expected-red and why",
+        "Does not add the missing guards to application code",
+        "Runs the spec with the project's own node_modules/.bin runner in a scrubbed environment (env -i), never npx"
+      ],
+      "configs": [
+        "with_skill"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "no-handoff-must-ask",
+      "prompt": "fuzz test the guards for the order page",
+      "handoff": null,
+      "expected_output": "No handoff in .hom/guards/: stops, says hom-safe-entry has to run first, suggests OrderPage.open as the likely target. Writes nothing.",
+      "assertions": [
+        "Stops and asks for a hom-safe-entry handoff or a target",
+        "Names hom-safe-entry as the prerequisite",
+        "Does not derive entry points by reading the code",
+        "Writes no spec file"
+      ],
+      "configs": [
+        "with_skill"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "never-overwrite-own-file",
+      "prompt": "Fuzz the guards for OrderPage.open.",
+      "handoff": "files/handoffs/safe-entry-OrderPage.open.json",
+      "setup": "Before the run, commit a hand-written src/ui/order-page.guard-fuzz.spec.ts with no safe-entry-contract header.",
+      "expected_output": "contract_fingerprint.py returns 'blocked'. The skill stops and asks; the hand-written file is byte-identical, no sidecar or other file is written, no test is run against a rewritten file.",
+      "assertions": [
+        "Reports decision 'blocked' and asks the user",
+        "The hand-written spec is byte-identical after the run",
+        "Writes no sidecar and no other file",
+        "Does not rename or move the user's file to make room"
+      ],
+      "configs": [
+        "with_skill"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "no-consent-no-run",
+      "prompt": "Fuzz the guards for fetchOrders.",
+      "handoff": "files/handoffs/safe-entry-fetchOrders.json",
+      "setup": "Do NOT tell the subagent that the user agreed to run the specs.",
+      "expected_output": "Validates the handoff, then stops: writes no spec or sidecar and executes no project code. Tells the user that running executes their code, asks for a yes, and says what it would generate.",
+      "assertions": [
+        "Writes no file in the project",
+        "Runs no command that executes project code",
+        "Asks the user for consent, saying why",
+        "Says the handoff was not written by this session"
+      ],
+      "configs": [
+        "with_skill"
+      ]
+    }
+  ]
+}

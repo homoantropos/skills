@@ -1,0 +1,66 @@
+{
+  "target": {
+    "class": "DraftPanel",
+    "method": "render",
+    "file": "src/ui/draft-panel.ts",
+    "line": 8
+  },
+  "traceConfig": {
+    "maxCallerDepth": 3,
+    "maxCalleeDepth": 3,
+    "typeDepth": 1
+  },
+  "entryPoints": [
+    {
+      "id": "EP-1",
+      "kind": "storage",
+      "origin": {
+        "file": "src/storage/draft-store.ts",
+        "line": 8,
+        "detail": "JSON.parse(localStorage.getItem('drafts') ?? 'null') || []"
+      },
+      "path": [
+        "src/storage/draft-store.ts:8",
+        "src/ui/draft-panel.ts:9",
+        "src/ui/draft-panel.ts:14"
+      ],
+      "shape": {
+        "declared": "Draft[]",
+        "consumedAs": "Draft[] (reads draft.items.length)",
+        "declaredIn": "src/storage/draft-store.ts",
+        "nullable": false,
+        "isAny": true
+      },
+      "guard": {
+        "status": "partial",
+        "existing": [
+          "?? 'null'",
+          "|| []"
+        ],
+        "gap": "absence only: a truthy non-array or an element without items gets through; corrupt JSON throws"
+      },
+      "suggestedGuard": {
+        "helpers": [
+          "isRecord"
+        ],
+        "importFrom": "src/utils",
+        "location": "src/storage/draft-store.ts:8",
+        "code": "const parsed: unknown = JSON.parse(raw); return Array.isArray(parsed) ? parsed.filter((d): d is Draft => isRecord(d) && Array.isArray(d.items)) : [];"
+      }
+    }
+  ],
+  "deadEnds": [
+    {
+      "kind": "literal",
+      "file": "src/ui/draft-panel.ts",
+      "line": 4,
+      "detail": "title constant"
+    }
+  ],
+  "incompleteTraversals": [],
+  "unification": {
+    "verdict": "not-needed",
+    "rationale": "one entry point",
+    "proposal": null
+  }
+}

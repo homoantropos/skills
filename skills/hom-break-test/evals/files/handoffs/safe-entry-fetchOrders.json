@@ -1,0 +1,88 @@
+{
+  "target": {
+    "class": null,
+    "method": "fetchOrders",
+    "file": "src/api/orders-api.ts",
+    "line": 15
+  },
+  "traceConfig": {
+    "maxCallerDepth": 3,
+    "maxCalleeDepth": 3,
+    "typeDepth": 1
+  },
+  "entryPoints": [
+    {
+      "id": "EP-1",
+      "kind": "http",
+      "origin": {
+        "file": "src/api/orders-api.ts",
+        "line": 17,
+        "detail": "await res.json() from fetch('/api/orders')"
+      },
+      "path": [
+        "src/api/orders-api.ts:17",
+        "src/api/orders-api.ts:20"
+      ],
+      "shape": {
+        "declared": "any",
+        "consumedAs": "{ status, data: { orders: OrderDto[] } }",
+        "declaredIn": null,
+        "nullable": true,
+        "isAny": true
+      },
+      "guard": {
+        "status": "missing",
+        "existing": [
+          "if (body.status)"
+        ],
+        "gap": "if (body.status) dereferences body unchecked and does not cover body.data.orders"
+      },
+      "suggestedGuard": {
+        "helpers": [
+          "isRecord"
+        ],
+        "importFrom": "src/utils/guards",
+        "location": "src/api/orders-api.ts:17",
+        "code": "if (!isRecord(body) || !isRecord(body.data) || !Array.isArray(body.data.orders)) return [];"
+      }
+    },
+    {
+      "id": "EP-2",
+      "kind": "internal-transform",
+      "origin": {
+        "file": "src/api/orders-api.ts",
+        "line": 11,
+        "detail": "toOrder: OrderDto -> Order, Number(dto.total_cents)"
+      },
+      "path": [
+        "src/api/orders-api.ts:12",
+        "src/api/orders-api.ts:20"
+      ],
+      "shape": {
+        "declared": "Order",
+        "consumedAs": "Order with a finite total",
+        "declaredIn": "src/api/orders-api.ts",
+        "nullable": false,
+        "isAny": false
+      },
+      "guard": {
+        "status": "missing",
+        "existing": [],
+        "gap": "a non-numeric total_cents becomes NaN in Order.total"
+      },
+      "suggestedGuard": {
+        "helpers": [],
+        "importFrom": null,
+        "location": "src/api/orders-api.ts:12",
+        "code": "const total = Number(dto.total_cents); if (!Number.isFinite(total)) throw new Error('bad total');"
+      }
+    }
+  ],
+  "deadEnds": [],
+  "incompleteTraversals": [],
+  "unification": {
+    "verdict": "not-needed",
+    "rationale": "different shapes",
+    "proposal": null
+  }
+}
