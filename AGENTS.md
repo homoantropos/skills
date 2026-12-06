@@ -12,6 +12,8 @@ Agent skills in the open SKILL.md format: a folder per skill, a `SKILL.md` with 
 | `skills/hom-output-formatting` | You have the **text** of a code review or a code check and need to present it to a human, and double-check it | Text only — never the code itself |
 | `skills/hom-pr-comments-prep` | You need to check the open review comments of a GitHub PR | `gh` CLI, logged in |
 | `skills/hom-skill-dryer` | A skill was written or changed and should be checked against the token budget | Python 3; the skill's `evals/evals.json` |
+| `skills/hom-safe-entry` | You need to know where one JS/TS method's input enters the app and whether it is guarded at runtime | Python 3; writes only `<project>/.hom/guards/` |
+| `skills/hom-break-test` | `hom-safe-entry` produced a handoff and its guards should be fuzzed | Python 3, Node, a POSIX shell, and the project's test runner (Jest, Vitest or Karma) already installed in `node_modules`; asks before running project code; writes only `*.guard-fuzz.spec.ts` files and their sidecars |
 | `skills/hom-learn-from-fix` | A bug fix is finished | `git` (read-only); writes only `~/.hom/ladder/` or `<project>/.hom/ladder/` |
 
 `agents/hom-output-checker.md` is a Claude Code subagent that runs `hom-output-formatting` in a fresh context with no file tools. It is an **agent, not a skill**: copying `skills/` alone leaves it out — use `./install.sh`, or the plugin, where it is named `homoantropos:hom-output-checker`.
@@ -25,6 +27,8 @@ Agent skills in the open SKILL.md format: a folder per skill, a `SKILL.md` with 
 ## If your agent has no subagents
 
 `hom-output-formatting` is meant to run **cold**: without the reasoning that produced the review it checks. Without subagents, get the same effect by starting a **new session** (or a separate model call) whose only input is the two `SKILL.md` files (`hom-output-formatting` and `hom-human-readable`) and the review text — no files, no tools, no earlier conversation.
+
+`hom-safe-entry` and `hom-break-test` also prefer a fresh context, so they read the code instead of answering from memory. They do need file tools. Without subagents, run them in a new session; or run them inline and say in the report that the read was not cold.
 
 ## Working on this repository
 

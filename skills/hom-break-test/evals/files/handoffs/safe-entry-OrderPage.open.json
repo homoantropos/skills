@@ -1,0 +1,119 @@
+{
+  "target": {
+    "class": "OrderPage",
+    "method": "open",
+    "file": "src/ui/order-page.ts",
+    "line": 17
+  },
+  "traceConfig": {
+    "maxCallerDepth": 3,
+    "maxCalleeDepth": 3,
+    "typeDepth": 1
+  },
+  "entryPoints": [
+    {
+      "id": "EP-1",
+      "kind": "param",
+      "origin": {
+        "file": "src/ui/order-page.ts",
+        "line": 18,
+        "detail": "Number(params.get('id'))"
+      },
+      "path": [
+        "src/ui/order-page.ts:18",
+        "src/ui/order-page.ts:21"
+      ],
+      "shape": {
+        "declared": "number",
+        "consumedAs": "order id in a URL path",
+        "declaredIn": null,
+        "nullable": false,
+        "isAny": false
+      },
+      "guard": {
+        "status": "guarded",
+        "existing": [
+          "if (id)"
+        ],
+        "gap": "none"
+      },
+      "suggestedGuard": {
+        "helpers": [],
+        "importFrom": null,
+        "location": null,
+        "code": ""
+      }
+    },
+    {
+      "id": "EP-2",
+      "kind": "param",
+      "origin": {
+        "file": "src/ui/order-page.ts",
+        "line": 24,
+        "detail": "Number(params.get('ref'))"
+      },
+      "path": [
+        "src/ui/order-page.ts:24",
+        "src/ui/order-page.ts:26"
+      ],
+      "shape": {
+        "declared": "number",
+        "consumedAs": "numeric ref passed to tracker.track",
+        "declaredIn": null,
+        "nullable": false,
+        "isAny": false
+      },
+      "guard": {
+        "status": "missing",
+        "existing": [],
+        "gap": "NaN (non-numeric ref) reaches tracker.track"
+      },
+      "suggestedGuard": {
+        "helpers": [],
+        "importFrom": null,
+        "location": "src/ui/order-page.ts:26",
+        "code": "if (Number.isFinite(ref)) { this.tracker.track('order_opened', ref); }"
+      }
+    },
+    {
+      "id": "EP-3",
+      "kind": "param",
+      "origin": {
+        "file": "src/ui/order-page.ts",
+        "line": 28,
+        "detail": "params.get('tab')"
+      },
+      "path": [
+        "src/ui/order-page.ts:28",
+        "src/ui/order-page.ts:30"
+      ],
+      "shape": {
+        "declared": "string | null",
+        "consumedAs": "non-empty tab name",
+        "declaredIn": null,
+        "nullable": true,
+        "isAny": false
+      },
+      "guard": {
+        "status": "guarded",
+        "existing": [
+          "rawTab !== null && rawTab.trim() !== ''"
+        ],
+        "gap": "none"
+      },
+      "suggestedGuard": {
+        "helpers": [],
+        "importFrom": null,
+        "location": null,
+        "code": ""
+      }
+    }
+  ],
+  "deadEnds": [],
+  "incompleteTraversals": [],
+  "unification": {
+    "verdict": "not-needed",
+    "rationale": "three different params with different consumers",
+    "proposal": null
+  }
+}
